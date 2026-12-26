@@ -134,5 +134,5 @@ python3 test/ui/evidence.py
 ## Not covered
 
 - Deliveries sent by the real GitHub, Stripe or Shopify services. The run signs its own requests; the official GitHub and Stripe libraries verify them in the Test my app checks, and a unit test checks the vector published in GitHub's documentation. The Shopify signature is checked against its documented formula only.
-- The browser screens on macOS and Windows. The CI workflow runs the code tests on Linux, macOS and Windows.
-- Receiving through a public tunnel.
+- Real Safari and Edge. The [platform test](../.github/workflows/platform.yml) covers the dashboard in Chromium, Firefox and WebKit on Linux, macOS and Windows; its screenshots were not reviewed by eye.
+- Tunnels other than Cloudflare's quick tunnel. The platform test sends a webhook over the internet through it and confirms the dashboard answers 403 to the public.
