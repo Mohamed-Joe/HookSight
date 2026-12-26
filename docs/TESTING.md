@@ -125,7 +125,7 @@ Timings are from one local machine, one request at a time, and will differ on yo
 ## Run it yourself
 
 ```bash
-git clone https://github.com/Mo3amed-Joe/hooksight.git && cd hooksight
+git clone https://github.com/Mohamed-Joe/hooksight.git && cd hooksight
 npm ci && npm test
 pip install playwright && playwright install chromium
 python3 test/ui/evidence.py

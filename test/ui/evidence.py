@@ -391,7 +391,7 @@ server.listen(0, '127.0.0.1', () => console.log(server.address().port));
         width = 260 if "mobile" in name else 760
         report += [f"### {title}", "", f'<picture><img src="assets/tests/{name}.png" alt="{title.replace("`", "")}" width="{width}"></picture>', ""]
     report += ["## Run it yourself", "", "```bash",
-               "git clone https://github.com/Mo3amed-Joe/hooksight.git && cd hooksight",
+               "git clone https://github.com/Mohamed-Joe/hooksight.git && cd hooksight",
                "npm ci && npm test",
                "pip install playwright && playwright install chromium",
                "python3 test/ui/evidence.py", "```", "",

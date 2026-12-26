@@ -21,7 +21,7 @@ When a webhook misbehaves you need to know three things: **what arrived**, **whe
 You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
-npx github:Mo3amed-Joe/hooksight
+npx github:Mohamed-Joe/hooksight
 ```
 
 <picture><img src="docs/assets/readme/terminal.svg" alt="Terminal output after starting HookSight: the dashboard and webhook addresses" width="440"></picture>
@@ -78,7 +78,7 @@ Capture one real event, then let HookSight attack your own endpoint with it.
 3. Run it anywhere, including CI, with your app started:
 
 ```bash
-WEBHOOK_SECRET=your_secret npx github:Mo3amed-Joe/hooksight audit webhook-test.json --url http://localhost:3000/webhook
+WEBHOOK_SECRET=your_secret npx github:Mohamed-Joe/hooksight audit webhook-test.json --url http://localhost:3000/webhook
 ```
 
 The exit code is 1 when a check fails. The file holds no secret, but it does hold the event body: remove private data before committing it. The checks read HTTP status codes only, so they cannot prove that a repeated event was processed once. Run them against a development copy.
@@ -98,7 +98,7 @@ The exit code is 1 when a check fails. The file holds no secret, but it does hol
 | `hooksight audit webhook-test.json --url <url>` | Runs a saved test; the secret comes from `WEBHOOK_SECRET` |
 | `hooksight --help` / `--version` | Help and version |
 
-With `npx`, put the options at the end: `npx github:Mo3amed-Joe/hooksight --port 5000`.
+With `npx`, put the options at the end: `npx github:Mohamed-Joe/hooksight --port 5000`.
 
 ## Connect a service
 
@@ -144,4 +144,8 @@ The [**test report**](docs/TESTING.md) lists every check from a real end-to-end 
 
 ## License
 
-[Apache-2.0](LICENSE). Copyright 2026 Mr. Joe.
+[Apache-2.0](LICENSE). Copyright 2026 Mohamed Joe.
+
+<p align="center">
+  <picture><img src="docs/assets/signature.svg" alt="Signature of Mohamed Joe" width="240"></picture>
+</p>
