@@ -81,7 +81,7 @@ WEBHOOK_SECRET=your_secret npx github:Mo3amed-Joe/hooksight audit webhook-test.j
 
 The exit code is 1 when a check fails. The file holds no secret, but it does hold the event body: remove private data before committing it. The checks read HTTP status codes only, so they cannot prove that a repeated event was processed once. Run them against a development copy.
 
-![Test my app catching an application that does not check signatures](docs/assets/tests/12-audit-weak.png)
+<picture><img src="docs/assets/tests/12-audit-weak.png" alt="Test my app catching an application that does not check signatures" width="760"></picture>
 
 ## Commands
 
