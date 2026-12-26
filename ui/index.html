@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HookSight</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <img src="/logo.svg" alt="" width="32" height="32">
+  <h1>HookSight</h1>
+  <span id="live" role="status">Connecting</span>
+  <button id="test" class="primary">Send test webhook</button>
+  <button id="clear">Clear all</button>
+</header>
+<div class="url"><span>Webhook URL</span><code id="hook"></code><button id="copy-url">Copy</button></div>
+<main>
+  <nav aria-label="Captured requests"><ul id="list"></ul><p id="empty">No webhooks yet. Send one to the URL above, or press "Send test webhook".</p></nav>
+  <section id="detail" hidden>
+    <div class="bar"><h2 id="title"></h2><button id="curl">Copy as cURL</button><button id="delete">Delete</button></div>
+    <p id="meta"></p>
+    <h3>Body</h3><pre id="body"></pre>
+    <h3>Headers</h3><table id="headers"></table>
+    <h3 id="query-title">Query</h3><table id="query"></table>
+    <form id="verify">
+      <h3>Verify signature</h3>
+      <label>Provider<select name="scheme"><option value="github">GitHub</option><option value="stripe">Stripe</option><option value="shopify">Shopify</option><option value="hmac">Other (HMAC SHA-256)</option></select></label>
+      <label>Signing secret<input name="secret" type="password" autocomplete="off" required></label>
+      <label id="header-field" hidden>Header name<input name="header" placeholder="x-signature"></label>
+      <button class="primary">Verify</button>
+      <output></output>
+    </form>
+    <form id="replay">
+      <h3>Replay</h3>
+      <label>Send this request to<input name="url" type="url" placeholder="http://localhost:3000/webhook" required></label>
+      <button class="primary">Replay</button>
+      <output></output>
+    </form>
+  </section>
+</main>
+<p id="toast" role="status"></p>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

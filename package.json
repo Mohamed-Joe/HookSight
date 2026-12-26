@@ -1,0 +1,20 @@
+{
+  "name": "hooksight",
+  "version": "1.0.0",
+  "description": "Catch, inspect, verify and replay webhooks on your own machine.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Mr. Joe (https://github.com/Mo3amed-Joe)",
+  "repository": { "type": "git", "url": "git+https://github.com/Mo3amed-Joe/hooksight.git" },
+  "keywords": ["webhook", "debugging", "hmac", "replay", "cli", "developer-tools"],
+  "engines": { "node": ">=20" },
+  "bin": { "hooksight": "dist/src/cli.js" },
+  "files": ["dist/src", "ui", "docs"],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "start": "node dist/src/cli.js",
+    "test": "tsc && node --test dist/test/server.test.js dist/test/signatures.test.js"
+  },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.9.0" }
+}
