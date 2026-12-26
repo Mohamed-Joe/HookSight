@@ -28,3 +28,5 @@ npm install
 npm test
 npm start
 ```
+
+`dist/src` is committed so that installing from GitHub works without a build step. After changing `src/`, run `npm run build` and commit the result; CI fails if you forget.

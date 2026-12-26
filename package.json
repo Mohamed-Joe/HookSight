@@ -14,7 +14,7 @@
     "!docs/TESTING.md"],
   "scripts": {
     "build": "tsc",
-    "prepare": "tsc",
+    "prestart": "tsc",
     "start": "node dist/src/cli.js",
     "test": "tsc && node --test dist/test/server.test.js dist/test/signatures.test.js dist/test/audit.test.js"
   },

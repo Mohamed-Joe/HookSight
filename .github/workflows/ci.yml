@@ -16,3 +16,6 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm test
+      - name: Committed build matches the source
+        if: runner.os == 'Linux'
+        run: git add -A dist/src && git diff --cached --exit-code dist/src

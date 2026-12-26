@@ -1,5 +1,6 @@
 node_modules/
-dist/
+# The built app is committed so that installing from GitHub needs no build step.
+dist/test/
 *.tgz
 .env
 requests.json
