@@ -144,8 +144,8 @@ The [**test report**](docs/TESTING.md) lists every check from a real end-to-end 
 
 ## License
 
-[Apache-2.0](LICENSE). Copyright 2026 Mohamed Joe.
+[Apache-2.0](LICENSE). Copyright 2026 Mr. Joe.
 
 <p align="center">
-  <picture><img src="docs/assets/signature.svg" alt="Signature of Mohamed Joe" width="240"></picture>
+  <picture><img src="docs/assets/signature.svg" alt="Signature of Mr. Joe" width="240"></picture>
 </p>

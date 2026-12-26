@@ -4,7 +4,7 @@
   "description": "Catch, inspect, verify and replay webhooks on your own machine.",
   "type": "module",
   "license": "Apache-2.0",
-  "author": "Mohamed Joe (https://github.com/Mohamed-Joe)",
+  "author": "Mr. Joe (https://github.com/Mohamed-Joe)",
   "repository": { "type": "git", "url": "git+https://github.com/Mohamed-Joe/hooksight.git" },
   "keywords": ["webhook", "debugging", "hmac", "replay", "cli", "developer-tools"],
   "engines": { "node": ">=20" },
