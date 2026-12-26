@@ -92,5 +92,5 @@ python3 test/ui/evidence.py
 ## Not covered
 
 - Deliveries sent by the real GitHub, Stripe or Shopify services. The run signs its own requests following each provider's scheme; a unit test also checks the vector published in GitHub's documentation.
-- macOS and Windows.
+- The browser screens on macOS and Windows. The CI workflow runs the code tests on Linux, macOS and Windows.
 - Receiving through a public tunnel.
