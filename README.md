@@ -2,9 +2,15 @@
 
 <picture><img src="docs/assets/readme/hero.svg" alt="HookSight: catch, inspect, verify and replay webhooks on your own machine" width="440"></picture>
 
-[**Run it**](#run-it) &nbsp;·&nbsp; [**Platform**](#the-platform) &nbsp;·&nbsp; [**How it works**](#how-it-works) &nbsp;·&nbsp; [**Commands**](#commands) &nbsp;·&nbsp; [**Errors**](#errors-and-fixes)
+<p>
+<a href="#run-it"><picture><img src="docs/assets/readme/nav-run.svg" alt="Run" width="62"></picture></a>
+<a href="#the-platform"><picture><img src="docs/assets/readme/nav-platform.svg" alt="Platform" width="62"></picture></a>
+<a href="#how-it-works"><picture><img src="docs/assets/readme/nav-flow.svg" alt="How it works" width="62"></picture></a>
+<a href="#commands"><picture><img src="docs/assets/readme/nav-commands.svg" alt="Commands" width="62"></picture></a>
+<a href="#errors-and-fixes"><picture><img src="docs/assets/readme/nav-errors.svg" alt="Errors" width="62"></picture></a>
+</p>
 
-[Download ZIP](https://github.com/Mo3amed-Joe/hooksight/archive/refs/heads/main.zip) &nbsp;·&nbsp; [Usage](docs/USAGE.md) &nbsp;·&nbsp; [API](docs/API.md) &nbsp;·&nbsp; [Architecture](docs/ARCHITECTURE.md) &nbsp;·&nbsp; [Security](docs/SECURITY.md) &nbsp;·&nbsp; [Test report](docs/TESTING.md)
+[Usage](docs/USAGE.md) &nbsp;·&nbsp; [API](docs/API.md) &nbsp;·&nbsp; [Architecture](docs/ARCHITECTURE.md) &nbsp;·&nbsp; [Security](docs/SECURITY.md) &nbsp;·&nbsp; [Test report](docs/TESTING.md)
 
 </div>
 
