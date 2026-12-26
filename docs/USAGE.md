@@ -5,7 +5,7 @@
 | Way | Command |
 |---|---|
 | Run without installing | `npx github:Mo3amed-Joe/hooksight` |
-| Install globally | `npm install -g github:Mo3amed-Joe/hooksight` then `hooksight` |
+| Install globally | `npm install -g https://github.com/Mo3amed-Joe/hooksight/archive/refs/heads/main.tar.gz` then `hooksight` |
 | From source | `git clone https://github.com/Mo3amed-Joe/hooksight && cd hooksight && npm install && npm start` |
 
 ## Options
