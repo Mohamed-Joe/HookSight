@@ -16,7 +16,9 @@
 
 When a webhook misbehaves you need to know three things: **what arrived**, **whether the signature is right**, and **what your code does when it arrives again**. HookSight answers all three on your own computer. No account, no cloud, no runtime dependencies.
 
-## Run it
+<a name="run-it"></a>
+
+## <img src="docs/assets/icons/section-play.svg" width="22" height="22" align="absmiddle" alt=""> Run it
 
 You need [Node.js](https://nodejs.org) 20 or newer.
 
@@ -30,7 +32,9 @@ npx github:Mohamed-Joe/hooksight
 2. Press **Send test webhook**, or send your own to `http://localhost:4000/hooks`.
 3. Click a request: read it, verify it, test your app with it, replay it.
 
-## The platform
+<a name="the-platform"></a>
+
+## <img src="docs/assets/icons/section-monitor.svg" width="22" height="22" align="absmiddle" alt=""> The platform
 
 One screen: the list of requests on the left, the selected request on the right.
 
@@ -56,11 +60,15 @@ One screen: the list of requests on the left, the selected request on the right.
 
 </details>
 
-## How it works
+<a name="how-it-works"></a>
+
+## <img src="docs/assets/icons/section-workflow.svg" width="22" height="22" align="absmiddle" alt=""> How it works
 
 <picture><img src="docs/assets/readme/how-it-works.svg" alt="The sender posts to HookSight, which captures, answers 200, shows and verifies the request, then replays or forwards it to your app" width="440"></picture>
 
-## Test your app, not just the webhook
+<a name="test-your-app-not-just-the-webhook"></a>
+
+## <img src="docs/assets/icons/section-shield-check.svg" width="22" height="22" align="absmiddle" alt=""> Test your app, not just the webhook
 
 Capture one real event, then let HookSight attack your own endpoint with it.
 
@@ -85,7 +93,9 @@ The exit code is 1 when a check fails. The file holds no secret, but it does hol
 
 <picture><img src="docs/assets/tests/12-audit-weak.png" alt="Test my app catching an application that does not check signatures" width="760"></picture>
 
-## Commands
+<a name="commands"></a>
+
+## <img src="docs/assets/icons/section-terminal.svg" width="22" height="22" align="absmiddle" alt=""> Commands
 
 | Command | Result |
 |---|---|
@@ -100,7 +110,9 @@ The exit code is 1 when a check fails. The file holds no secret, but it does hol
 
 With `npx`, put the options at the end: `npx github:Mohamed-Joe/hooksight --port 5000`.
 
-## Connect a service
+<a name="connect-a-service"></a>
+
+## <img src="docs/assets/icons/section-plug.svg" width="22" height="22" align="absmiddle" alt=""> Connect a service
 
 Services on the internet cannot reach `localhost`. Run a tunnel of your choice to port 4000, keep its original Host header ([why](docs/SECURITY.md)), then:
 
@@ -110,7 +122,9 @@ Services on the internet cannot reach `localhost`. Run a tunnel of your choice t
 | Stripe | Workbench → Webhooks → Endpoint URL | The endpoint signing secret (`whsec_...`) |
 | Shopify | Settings → Notifications → Webhooks | The signing key shown on that page |
 
-## Errors and fixes
+<a name="errors-and-fixes"></a>
+
+## <img src="docs/assets/icons/section-wrench.svg" width="22" height="22" align="absmiddle" alt=""> Errors and fixes
 
 | You see | Why | Fix |
 |---|---|---|
@@ -132,20 +146,29 @@ Services on the internet cannot reach `localhost`. Run a tunnel of your choice t
 | `The dashboard is only available on this computer` (403) | Opened through a tunnel or another machine | Open `http://localhost:4000` locally |
 | **Reconnecting** badge | HookSight stopped | Start it again |
 
-## Tested, with proof
+<a name="tested-with-proof"></a>
+
+## <img src="docs/assets/icons/section-clipboard-check.svg" width="22" height="22" align="absmiddle" alt=""> Tested, with proof
 
 The [**test report**](docs/TESTING.md) lists every check from a real end-to-end run, with screenshots, measured timings, what is not covered, and one command to reproduce it.
 
-## Limits
+<a name="limits"></a>
+
+## <img src="docs/assets/icons/section-gauge.svg" width="22" height="22" align="absmiddle" alt=""> Limits
 
 - Request bodies up to 1 MB; the newest 200 requests are kept.
 - HookSight always answers `200`. It does not simulate errors or custom responses.
 - It is a development tool, not a production webhook gateway.
 
-## License
+<a name="license"></a>
+
+## <img src="docs/assets/icons/section-scale.svg" width="22" height="22" align="absmiddle" alt=""> License
 
 [Apache-2.0](LICENSE). Copyright 2026 Mr. Joe.
 
 <p align="center">
-  <picture><img src="docs/assets/signature.svg" alt="Signature of Mr. Joe" width="240"></picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/signature-dark.svg">
+    <img src="docs/assets/signature-light.svg" alt="Signature of Mr. Joe, copyright 2026" width="260">
+  </picture>
 </p>

@@ -357,10 +357,10 @@ server.listen(0, '127.0.0.1', () => console.log(server.address().port));
             check("CLI", "`--host 0.0.0.0` accepts webhooks", call("/hooks/h", b"x")[0] == 200)
 
             readme = open("README.md").read()
-            anchors = {re.sub(r"[^a-z0-9 -]", "", t.lower()).replace(" ", "-") for t in re.findall(r"^## (.+)$", readme, re.M)}
+            anchors = set(re.findall(r'<a name="([^"]+)"', readme))
             broken_links = []
             for doc in ["README.md", *[f"docs/{n}" for n in os.listdir("docs") if n.endswith(".md") and n != "TESTING.md"]]:
-                for link in re.findall(r'(?:href|src)="([^"]+)"|\]\(([^)]+)\)', open(doc).read()):
+                for link in re.findall(r'(?:href|src|srcset)="([^"]+)"|\]\(([^)]+)\)', open(doc).read()):
                     link = link[0] or link[1]
                     if link.startswith("#"):
                         if link[1:] not in anchors:
