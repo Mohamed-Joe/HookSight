@@ -18,7 +18,7 @@ When a webhook misbehaves you need to know three things: **what arrived**, **whe
 
 <a name="run-it"></a>
 
-## <img src="docs/assets/icons/section-play.svg" width="22" height="22" align="absmiddle" alt=""> Run it
+## <picture><img src="docs/assets/icons/section-play.svg" width="22" height="22" align="absmiddle" alt=""></picture> Run it
 
 You need [Node.js](https://nodejs.org) 20 or newer.
 
@@ -34,7 +34,7 @@ npx github:Mohamed-Joe/hooksight
 
 <a name="the-platform"></a>
 
-## <img src="docs/assets/icons/section-monitor.svg" width="22" height="22" align="absmiddle" alt=""> The platform
+## <picture><img src="docs/assets/icons/section-monitor.svg" width="22" height="22" align="absmiddle" alt=""></picture> The platform
 
 One screen: the list of requests on the left, the selected request on the right.
 
@@ -62,13 +62,13 @@ One screen: the list of requests on the left, the selected request on the right.
 
 <a name="how-it-works"></a>
 
-## <img src="docs/assets/icons/section-workflow.svg" width="22" height="22" align="absmiddle" alt=""> How it works
+## <picture><img src="docs/assets/icons/section-workflow.svg" width="22" height="22" align="absmiddle" alt=""></picture> How it works
 
 <picture><img src="docs/assets/readme/how-it-works.svg" alt="The sender posts to HookSight, which captures, answers 200, shows and verifies the request, then replays or forwards it to your app" width="440"></picture>
 
 <a name="test-your-app-not-just-the-webhook"></a>
 
-## <img src="docs/assets/icons/section-shield-check.svg" width="22" height="22" align="absmiddle" alt=""> Test your app, not just the webhook
+## <picture><img src="docs/assets/icons/section-shield-check.svg" width="22" height="22" align="absmiddle" alt=""></picture> Test your app, not just the webhook
 
 Capture one real event, then let HookSight attack your own endpoint with it.
 
@@ -95,7 +95,7 @@ The exit code is 1 when a check fails. The file holds no secret, but it does hol
 
 <a name="commands"></a>
 
-## <img src="docs/assets/icons/section-terminal.svg" width="22" height="22" align="absmiddle" alt=""> Commands
+## <picture><img src="docs/assets/icons/section-terminal.svg" width="22" height="22" align="absmiddle" alt=""></picture> Commands
 
 | Command | Result |
 |---|---|
@@ -112,7 +112,7 @@ With `npx`, put the options at the end: `npx github:Mohamed-Joe/hooksight --port
 
 <a name="connect-a-service"></a>
 
-## <img src="docs/assets/icons/section-plug.svg" width="22" height="22" align="absmiddle" alt=""> Connect a service
+## <picture><img src="docs/assets/icons/section-plug.svg" width="22" height="22" align="absmiddle" alt=""></picture> Connect a service
 
 Services on the internet cannot reach `localhost`. Run a tunnel of your choice to port 4000, keep its original Host header ([why](docs/SECURITY.md)), then:
 
@@ -124,7 +124,7 @@ Services on the internet cannot reach `localhost`. Run a tunnel of your choice t
 
 <a name="errors-and-fixes"></a>
 
-## <img src="docs/assets/icons/section-wrench.svg" width="22" height="22" align="absmiddle" alt=""> Errors and fixes
+## <picture><img src="docs/assets/icons/section-wrench.svg" width="22" height="22" align="absmiddle" alt=""></picture> Errors and fixes
 
 | You see | Why | Fix |
 |---|---|---|
@@ -148,13 +148,13 @@ Services on the internet cannot reach `localhost`. Run a tunnel of your choice t
 
 <a name="tested-with-proof"></a>
 
-## <img src="docs/assets/icons/section-clipboard-check.svg" width="22" height="22" align="absmiddle" alt=""> Tested, with proof
+## <picture><img src="docs/assets/icons/section-clipboard-check.svg" width="22" height="22" align="absmiddle" alt=""></picture> Tested, with proof
 
 The [**test report**](docs/TESTING.md) lists every check from a real end-to-end run, with screenshots, measured timings, what is not covered, and one command to reproduce it.
 
 <a name="limits"></a>
 
-## <img src="docs/assets/icons/section-gauge.svg" width="22" height="22" align="absmiddle" alt=""> Limits
+## <picture><img src="docs/assets/icons/section-gauge.svg" width="22" height="22" align="absmiddle" alt=""></picture> Limits
 
 - Request bodies up to 1 MB; the newest 200 requests are kept.
 - HookSight always answers `200`. It does not simulate errors or custom responses.
@@ -162,7 +162,7 @@ The [**test report**](docs/TESTING.md) lists every check from a real end-to-end 
 
 <a name="license"></a>
 
-## <img src="docs/assets/icons/section-scale.svg" width="22" height="22" align="absmiddle" alt=""> License
+## <picture><img src="docs/assets/icons/section-scale.svg" width="22" height="22" align="absmiddle" alt=""></picture> License
 
 [Apache-2.0](LICENSE). Copyright 2026 Mr. Joe.
 
