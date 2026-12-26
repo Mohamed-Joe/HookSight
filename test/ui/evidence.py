@@ -4,7 +4,7 @@ Every row in the report is an assertion that passed in this run; the script stop
 Usage (from the repository root): npm run build && python3 test/ui/evidence.py
 Requires: pip install playwright && playwright install chromium
 """
-import base64, hashlib, hmac, html, http.client, http.server, json, os, platform, re
+import atexit, base64, hashlib, hmac, html, http.client, http.server, json, os, platform, re
 import statistics, subprocess, tempfile, threading, time, urllib.error, urllib.request
 from playwright.sync_api import sync_playwright
 
@@ -92,6 +92,9 @@ def main():
             page.click("#curl")
             page.wait_for_timeout(300)
             check("Dashboard", "`Copy as cURL` produces a command", page.evaluate("navigator.clipboard.readText()").startswith("curl -X"))
+
+            def pick(name):
+                page.locator("#list button").filter(has_text=re.compile(rf"/hooks/{name}\d")).click()
 
             def send(path, body, headers):
                 before = page.locator("#list li").count()
@@ -188,6 +191,71 @@ def main():
                                     env={**os.environ, "WEBHOOK_SECRET": SECRET}, capture_output=True).returncode for url in (strong, weak)]
             check("Test my app", "Saved file in the terminal: exit 0 for the correct app, 1 for the weak one", codes == [0, 1], f"exit {codes[0]} and {codes[1]}")
 
+            # Official provider libraries act as the application under test.
+            libs = tempfile.mkdtemp()
+            subprocess.run(["npm", "install", "--silent", "--prefix", libs, "stripe", "@octokit/webhooks-methods"], check=True)
+            open(f"{libs}/app.mjs", "w").write("""
+import { createServer } from 'node:http';
+import { createHmac } from 'node:crypto';
+import Stripe from 'stripe';
+import { verify } from '@octokit/webhooks-methods';
+const secret = process.argv[2];
+const stripe = new Stripe('sk_test_unused');
+const checks = {
+  github: (h, b) => verify(secret, b, h['x-hub-signature-256']),
+  stripe: (h, b) => stripe.webhooks.constructEvent(b, h['stripe-signature'], secret),
+  shopify: (h, b) => h['x-shopify-hmac-sha256'] === createHmac('sha256', secret).update(b).digest('base64'),
+  hmac: (h, b) => h['x-signature'] === createHmac('sha256', secret).update(b).digest('hex'),
+};
+const server = createServer((req, res) => {
+  let body = '';
+  req.on('data', (c) => (body += c));
+  req.on('end', async () => {
+    let ok = false;
+    try { ok = !!(await checks[req.url.slice(1)](req.headers, body)); } catch {}
+    res.writeHead(ok ? 200 : 401).end();
+  });
+});
+server.listen(0, '127.0.0.1', () => console.log(server.address().port));
+""")
+            official = subprocess.Popen(["node", f"{libs}/app.mjs", SECRET], stdout=subprocess.PIPE, text=True)
+            atexit.register(official.terminate)
+            port = official.stdout.readline().strip()
+            for scheme, path, total, who in (("github", "github", 5, "GitHub (@octokit/webhooks-methods)"),
+                                             ("stripe", "stripe", 6, "Stripe (official `stripe` library)"),
+                                             ("shopify", "shopify", 5, "Shopify scheme"),
+                                             ("hmac", "custom", 5, "Custom header")):
+                url = f"http://127.0.0.1:{port}/{scheme}"
+                pick(path)
+                page.select_option("#audit [name=scheme]", scheme)
+                if scheme == "hmac":
+                    page.fill("#audit [name=header]", "x-signature")
+                page.fill("#audit [name=secret]", SECRET)
+                text = run_tests(url, "ok")
+                check("Test my app", f"{who}: button run", text == f"{total} of {total} checks passed", text)
+                rid = next(r["id"] for r in json.loads(call("/api/requests")[1]) if r["path"] == f"/hooks/{path}")
+                status, data = call(f"/api/requests/{rid}/audit", json.dumps({"url": url, "scheme": scheme, "secret": SECRET, "header": "x-signature"}).encode())
+                data = json.loads(data)
+                check("Test my app", f"{who}: API run", status == 200 and data["passed"] == total == data["total"], f"{data.get('passed')}/{data.get('total')}")
+                with page.expect_download() as download:
+                    page.click("#save-test")
+                saved = f"{libs}/{scheme}.json"
+                download.value.save_as(saved)
+                code = subprocess.run(["node", "dist/src/cli.js", "audit", saved, "--url", url],
+                                      env={**os.environ, "WEBHOOK_SECRET": SECRET}, capture_output=True).returncode
+                check("Test my app", f"{who}: saved file in the terminal", code == 0, f"exit {code}")
+
+            page.fill("#audit [name=secret]", "wrong")
+            check("Test my app", "Wrong secret stops after the first check", run_tests(url, "bad") == "0 of 1 checks passed")
+            text = run_tests("http://127.0.0.1:4599/x", "bad")
+            check("Test my app", "Unreachable app shows the reason", "ECONNREFUSED" in text, text)
+            page.select_option("#audit [name=scheme]", "github")
+            text = run_tests(url, "bad")
+            check("Test my app", "Wrong provider is explained", 'no "x-hub-signature-256" header' in text, text)
+            page.click("#save-test")
+            check("Test my app", "A test that cannot run is not saved", page.inner_text("#toast").startswith("Not saved"))
+            official.terminate()
+
             page.click("#list li:first-child button")
 
             page.fill("#replay [name=url]", f"http://127.0.0.1:{TARGET}/webhook")
@@ -195,6 +263,11 @@ def main():
             page.wait_for_selector("#replay output.ok")
             check("Replay", "Target receives the exact original bytes", delivered == [body], f"{len(body)} bytes, SHA-256 {hashlib.sha256(delivered[0]).hexdigest()[:12]}")
             shot(page, "09-replay", "Replay to a local application")
+            pick("github")
+            verify("github", SECRET, "ok")
+            page.evaluate("document.getElementById('toast').textContent = ''")
+            page.screenshot(path="docs/assets/screenshot.png", full_page=True)
+            page.click("#list li:first-child button")
 
             page.set_viewport_size({"width": 375, "height": 800})
             check("Dashboard", "No horizontal scrolling at 375 px wide", not page.evaluate("document.documentElement.scrollWidth > innerWidth"))
@@ -245,6 +318,57 @@ def main():
             saved = json.loads(call("/api/requests")[1])
             check("CLI", "`--save` keeps requests across a restart", [r["path"] for r in saved] == ["/hooks/keep"])
 
+            stop(app)
+            app = start()
+
+            def cli(*args, env={}):
+                run = subprocess.run(["node", "dist/src/cli.js", *args], capture_output=True, text=True, timeout=20,
+                                     env={k: v for k, v in {**os.environ, **env}.items() if v})
+                return run.returncode, run.stdout + run.stderr
+
+            broken = os.path.join(tempfile.mkdtemp(), "broken.json")
+            open(broken, "w").write("{")
+            other = os.path.join(tempfile.mkdtemp(), "other.json")
+            open(other, "w").write("{}")
+            version = json.load(open("package.json"))["version"]
+            for title, args, env, code, expected in (
+                ("`--help`", ["--help"], {}, 0, "Usage: hooksight"),
+                ("`--version`", ["--version"], {}, 0, version),
+                ("Bad `--port`", ["--port", "abc"], {}, 1, "--port must be a number from 0 to 65535"),
+                ("Unknown option", ["--x"], {}, 1, "Unknown option '--x'"),
+                ("Busy port", ["--port", str(APP)], {}, 1, "already in use"),
+                ("Unwritable `--save`", ["--port", "0", "--save", "/no/such/dir/a.json"], {}, 1, "Cannot write"),
+                ("Invalid `--save` file", ["--port", "0", "--save", broken], {}, 1, "Cannot read"),
+                ("`audit` without arguments", ["audit"], {}, 1, "usage: hooksight audit"),
+                ("`audit` without a secret", ["audit", other, "--url", BASE], {"WEBHOOK_SECRET": ""}, 1, "WEBHOOK_SECRET"),
+                ("`audit` with a foreign file", ["audit", other, "--url", BASE], {"WEBHOOK_SECRET": "x"}, 1, "not a test saved by HookSight"),
+                ("`audit` with a missing file", ["audit", "/no/file", "--url", BASE], {"WEBHOOK_SECRET": "x"}, 1, "ENOENT"),
+            ):
+                got, out = cli(*args, env=env)
+                check("CLI", title, got == code and expected in out, f"exit {got}")
+
+            stop(app)
+            app = start("--max", "3")
+            for i in range(5):
+                call("/hooks/max", b"x")
+            check("CLI", "`--max 3` keeps three requests", len(json.loads(call("/api/requests")[1])) == 3)
+            stop(app)
+            app = start("--host", "0.0.0.0")
+            check("CLI", "`--host 0.0.0.0` accepts webhooks", call("/hooks/h", b"x")[0] == 200)
+
+            readme = open("README.md").read()
+            anchors = {re.sub(r"[^a-z0-9 -]", "", t.lower()).replace(" ", "-") for t in re.findall(r"^## (.+)$", readme, re.M)}
+            broken_links = []
+            for doc in ["README.md", *[f"docs/{n}" for n in os.listdir("docs") if n.endswith(".md") and n != "TESTING.md"]]:
+                for link in re.findall(r'(?:href|src)="([^"]+)"|\]\(([^)]+)\)', open(doc).read()):
+                    link = link[0] or link[1]
+                    if link.startswith("#"):
+                        if link[1:] not in anchors:
+                            broken_links.append(link)
+                    elif not link.startswith("http") and not os.path.exists(os.path.join(os.path.dirname(doc), link)):
+                        broken_links.append(f"{doc}: {link}")
+            check("Docs", "Every internal link, anchor and image exists", not broken_links, str(broken_links) if broken_links else "")
+
             terminal = browser.new_page(viewport={"width": 760, "height": 100})
             terminal.set_content("<body style='margin:0;background:#0d1117;color:#7ee787'><pre style='padding:20px;font:14px/1.6 monospace;white-space:pre-wrap'>$ npm test\n\n" + html.escape("\n".join(names)) + "</pre>")
             terminal.screenshot(path=f"{SHOTS}/11-unit-tests.png", full_page=True)
@@ -272,7 +396,7 @@ def main():
                "pip install playwright && playwright install chromium",
                "python3 test/ui/evidence.py", "```", "",
                "## Not covered", "",
-               "- Deliveries sent by the real GitHub, Stripe or Shopify services. The run signs its own requests following each provider's scheme; a unit test also checks the vector published in GitHub's documentation.",
+               "- Deliveries sent by the real GitHub, Stripe or Shopify services. The run signs its own requests; the official GitHub and Stripe libraries verify them in the Test my app checks, and a unit test checks the vector published in GitHub's documentation. The Shopify signature is checked against its documented formula only.",
                "- The browser screens on macOS and Windows. The CI workflow runs the code tests on Linux, macOS and Windows.",
                "- Receiving through a public tunnel.", ""]
     open("docs/TESTING.md", "w").write("\n".join(report))

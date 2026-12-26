@@ -3,7 +3,7 @@
 ```
 sender --> /hooks --> server --> store --> live dashboard
                         |                      |
-                        +--> --forward         +--> verify / replay
+                        +--> --forward         +--> verify / test my app / replay
 ```
 
 | File | One job |
@@ -12,11 +12,12 @@ sender --> /hooks --> server --> store --> live dashboard
 | `src/server.ts` | Routes HTTP requests |
 | `src/store.ts` | Keeps requests in memory and in the optional file |
 | `src/signatures.ts` | Checks signatures |
+| `src/audit.ts` | Runs the signature checks against your app |
 | `src/replay.ts` | Sends a stored request to a URL |
 | `src/security.ts` | Decides who may use the dashboard and API |
 | `src/types.ts` | Shared types |
 | `ui/` | Dashboard: plain HTML, CSS and JavaScript |
-| `test/` | Tests for signatures and the server |
+| `test/` | Tests for signatures, the server and Test my app, plus an end-to-end run |
 
 Bodies are stored as raw bytes, because a signature check fails if even one space changes.
 

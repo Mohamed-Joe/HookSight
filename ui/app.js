@@ -141,10 +141,13 @@ $('audit').onsubmit = (e) => {
 $('save-test').onclick = () => {
   const request = requests.find((r) => r.id === selected);
   const form = $('audit').elements;
+  const scheme = form.scheme.value;
+  const signature = { github: 'x-hub-signature-256', stripe: 'stripe-signature', shopify: 'x-shopify-hmac-sha256' }[scheme] ?? form.header.value.toLowerCase();
+  if (!request.headers[signature]) return toast('Not saved: this request has no signature header for that provider.');
   const headers = { ...request.headers };
   for (const key of ['authorization', 'cookie', 'proxy-authorization', 'x-api-key', 'host']) delete headers[key];
   const { method, path, query, body } = request;
-  const saved = { hooksight: 1, scheme: form.scheme.value, header: form.header.value, request: { method, path, query, headers, body } };
+  const saved = { hooksight: 1, scheme, header: form.header.value, request: { method, path, query, headers, body } };
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(saved, null, 2)], { type: 'application/json' }));
   link.download = 'webhook-test.json';

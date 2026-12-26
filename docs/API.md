@@ -10,7 +10,7 @@ Base URL: `http://localhost:4000`. The API answers only to this computer.
 | `DELETE /api/requests/:id` | Delete one |
 | `DELETE /api/requests` | Delete all |
 | `POST /api/requests/:id/verify` | Body `{"scheme":"github","secret":"...","header":""}`. Schemes: `github`, `stripe`, `shopify`, `hmac` |
-| POST | `/api/requests/:id/audit` | Body `{scheme, secret, header, url}`. Sends the signature checks to `url` and returns `{passed, total, checks}` |
+| `POST /api/requests/:id/audit` | Body `{scheme, secret, header, url}`. Sends the signature checks to `url` and returns `{passed, total, checks}` |
 | `POST /api/requests/:id/replay` | Body `{"url":"http://localhost:3000/webhook"}` |
 | `GET /api/events` | Server-sent events, one `changed` message per change |
 

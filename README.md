@@ -42,6 +42,8 @@ One screen: the list of requests on the left, the selected request on the right.
 | **Copy** | Copies your webhook address |
 | **Copy as cURL** | Turns the request into a command you can share |
 | **Verify** | Checks the signature: GitHub, Stripe, Shopify or any HMAC SHA-256 header |
+| **Test my app** | Sends the event to your app signed, forged, altered and unsigned, and reports what it wrongly accepts |
+| **Save as CI test** | Downloads that check as a file you can run in a terminal or CI |
 | **Replay** | Sends the exact bytes and headers to a URL you type, and shows the answer |
 | **Delete** / **Clear all** | Removes one request, or all of them after asking |
 
@@ -93,6 +95,7 @@ The exit code is 1 when a check fails. The file holds no secret, but it does hol
 | `hooksight --save requests.json` | Keeps requests between runs |
 | `hooksight --max 500` | Keeps 500 requests instead of 200 |
 | `hooksight --host 0.0.0.0` | Accepts webhooks from your network; the dashboard stays local |
+| `hooksight audit webhook-test.json --url <url>` | Runs a saved test; the secret comes from `WEBHOOK_SECRET` |
 | `hooksight --help` / `--version` | Help and version |
 
 With `npx`, put the options at the end: `npx github:Mo3amed-Joe/hooksight --port 5000`.
@@ -104,7 +107,7 @@ Services on the internet cannot reach `localhost`. Run a tunnel of your choice t
 | Service | Where to paste `https://<your-tunnel>/hooks` | Secret to verify with |
 |---|---|---|
 | GitHub | Repository → Settings → Webhooks → Payload URL | The secret you set on that webhook |
-| Stripe | Developers → Webhooks → endpoint URL | The endpoint signing secret (`whsec_...`) |
+| Stripe | Workbench → Webhooks → Endpoint URL | The endpoint signing secret (`whsec_...`) |
 | Shopify | Settings → Notifications → Webhooks | The signing key shown on that page |
 
 ## Errors and fixes
@@ -122,6 +125,9 @@ Services on the internet cannot reach `localhost`. Run a tunnel of your choice t
 | `it is …s old` (Stripe note) | The event is older than 300 s | Trigger a new event before testing with Stripe's library |
 | `connect ECONNREFUSED` on replay or forward | Your app is not running at that address | Start it and check the port |
 | `Only http and https targets are allowed` | Unsupported URL | Use `http://` or `https://` |
+| `set the WEBHOOK_SECRET environment variable…` | `audit` needs the secret | Set it for that command |
+| `… is not a test saved by HookSight` | Wrong file given to `audit` | Use the file from **Save as CI test** |
+| `Correctly signed event is accepted` fails | Wrong URL or secret | Fix that first; the other checks are skipped |
 | `Body is larger than 1 MB` (413) | Over the size limit | Send a smaller payload |
 | `The dashboard is only available on this computer` (403) | Opened through a tunnel or another machine | Open `http://localhost:4000` locally |
 | **Reconnecting** badge | HookSight stopped | Start it again |

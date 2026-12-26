@@ -1,15 +1,5 @@
 # Usage
 
-## Test my app
-
-Select a captured request, fill in your webhook URL, the provider and the secret, and press **Run tests**. **Save as CI test** downloads the case; run it with:
-
-```bash
-WEBHOOK_SECRET=your_secret hooksight audit webhook-test.json --url http://localhost:3000/webhook
-```
-
-The exit code is 0 when every check passes and 1 otherwise. The captured request must carry the provider's signature header.
-
 ## Install
 
 | Way | Command |
@@ -43,6 +33,16 @@ The secret is used for that check only and is not stored.
 Type your app's URL, for example `http://localhost:3000/webhook`, and press **Replay**. The status, time and first 5,000 characters of the reply are shown. Redirects are not followed, and a target has 10 seconds to answer.
 
 Old Stripe events fail your app's own timestamp check when replayed. That is expected.
+
+## Test my app
+
+Select a captured request, fill in your webhook URL, the provider and the secret, and press **Run tests**. **Save as CI test** downloads the case; run it with:
+
+```bash
+WEBHOOK_SECRET=your_secret hooksight audit webhook-test.json --url http://localhost:3000/webhook
+```
+
+The exit code is 0 when every check passes and 1 otherwise. The captured request must carry the provider's signature header.
 
 ## Troubleshooting
 
