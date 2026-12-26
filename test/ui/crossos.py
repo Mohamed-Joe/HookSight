@@ -1,6 +1,6 @@
 """Runs on a CI machine: the dashboard in real browser engines, then a real public tunnel.
 
-Usage (after npm ci && npm test): python test/ui/platform.py
+Usage (after npm ci && npm test): python test/ui/crossos.py
 Downloads Cloudflare's `cloudflared` and opens a temporary public URL for this test run only.
 """
 import hashlib, hmac, http.server, json, os, platform, re, stat, subprocess, sys, tarfile, tempfile, threading, time
