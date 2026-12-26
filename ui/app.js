@@ -65,7 +65,10 @@ function renderDetail() {
 }
 
 function select(id) {
-  if (id !== selected) for (const output of document.querySelectorAll('output')) output.textContent = '';
+  if (id !== selected) {
+    for (const output of document.querySelectorAll('output')) output.textContent = '';
+    $('checks').replaceChildren();
+  }
   selected = id;
   renderList();
   renderDetail();
@@ -121,6 +124,34 @@ $('test').onclick = () => fetch('/hooks/test?source=dashboard', {
 $('verify').elements.scheme.onchange = (e) => ($('header-field').hidden = e.target.value !== 'hmac');
 $('verify').onsubmit = (e) => { e.preventDefault(); submit(e.target, 'verify', (r) => [r.valid, r.reason]); };
 $('replay').onsubmit = (e) => { e.preventDefault(); submit(e.target, 'replay', (r) => [r.status < 400, `${r.status} in ${r.ms} ms\n${r.body}`]); };
+
+$('audit').elements.scheme.onchange = (e) => ($('audit').querySelector('.custom').hidden = e.target.value !== 'hmac');
+$('audit').onsubmit = (e) => {
+  e.preventDefault();
+  $('checks').replaceChildren();
+  submit(e.target, 'audit', (r) => {
+    $('checks').replaceChildren(...r.checks.map((c) => {
+      const item = element('li', '', c.pass ? 'pass' : 'fail');
+      item.append(element('b', c.pass ? 'PASS' : 'FAIL'), element('span', `${c.name} (answered ${c.status})`), element('small', c.fix));
+      return item;
+    }));
+    return [r.passed === r.total, `${r.passed} of ${r.total} checks passed`];
+  });
+};
+$('save-test').onclick = () => {
+  const request = requests.find((r) => r.id === selected);
+  const form = $('audit').elements;
+  const headers = { ...request.headers };
+  for (const key of ['authorization', 'cookie', 'proxy-authorization', 'x-api-key', 'host']) delete headers[key];
+  const { method, path, query, body } = request;
+  const saved = { hooksight: 1, scheme: form.scheme.value, header: form.header.value, request: { method, path, query, headers, body } };
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(saved, null, 2)], { type: 'application/json' }));
+  link.download = 'webhook-test.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+  toast('Saved. The secret is not in the file; check the body for private data before committing.');
+};
 
 const events = new EventSource('/api/events');
 events.onmessage = () => { $('live').textContent = 'Live'; $('live').className = 'on'; load().catch((e) => toast(e.message)); };

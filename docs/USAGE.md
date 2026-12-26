@@ -1,5 +1,15 @@
 # Usage
 
+## Test my app
+
+Select a captured request, fill in your webhook URL, the provider and the secret, and press **Run tests**. **Save as CI test** downloads the case; run it with:
+
+```bash
+WEBHOOK_SECRET=your_secret hooksight audit webhook-test.json --url http://localhost:3000/webhook
+```
+
+The exit code is 0 when every check passes and 1 otherwise. The captured request must carry the provider's signature header.
+
 ## Install
 
 | Way | Command |

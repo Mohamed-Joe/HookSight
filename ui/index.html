@@ -32,6 +32,18 @@
       <button class="primary">Verify</button>
       <output></output>
     </form>
+    <form id="audit">
+      <h3>Test my app</h3>
+      <p>Sends this webhook to your app correctly signed, then forged, altered and unsigned. Use a development copy of your app.</p>
+      <label>Your webhook URL<input name="url" type="url" placeholder="http://localhost:3000/webhook" required></label>
+      <label>Provider<select name="scheme"><option value="github">GitHub</option><option value="stripe">Stripe</option><option value="shopify">Shopify</option><option value="hmac">Other (HMAC SHA-256)</option></select></label>
+      <label>Signing secret<input name="secret" type="password" autocomplete="off" required></label>
+      <label class="custom" hidden>Header name<input name="header" placeholder="x-signature"></label>
+      <button class="primary">Run tests</button>
+      <button type="button" id="save-test">Save as CI test</button>
+      <output></output>
+      <ul id="checks"></ul>
+    </form>
     <form id="replay">
       <h3>Replay</h3>
       <label>Send this request to<input name="url" type="url" placeholder="http://localhost:3000/webhook" required></label>

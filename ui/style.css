@@ -26,3 +26,6 @@ output{white-space:pre-wrap;overflow-wrap:anywhere}output.ok{color:var(--accent)
 #toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#04201c;padding:8px 16px;border-radius:8px;margin:0}
 #toast:empty{display:none}
 @media(max-width:700px){main{grid-template-columns:1fr}nav{max-height:240px;overflow:auto}}
+form p{width:100%;margin:0;color:var(--mute);font-size:13px}
+#checks{width:100%}#checks li{display:grid;grid-template-columns:48px 1fr;gap:2px 8px;border-bottom:1px solid var(--line);padding:8px 0}
+#checks small{grid-column:2;color:var(--mute)}#checks small:empty{display:none}.pass b{color:var(--accent)}.fail b{color:var(--bad)}

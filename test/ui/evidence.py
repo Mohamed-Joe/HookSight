@@ -147,6 +147,49 @@ def main():
             check("Signatures", "Generic HMAC SHA-256 with a custom header", page.is_visible("#header-field"))
             shot(page, "08-generic-hmac", "Generic HMAC with a custom header name")
 
+            def app_under_test(checks_signature):
+                class App(http.server.BaseHTTPRequestHandler):
+                    def do_POST(self):
+                        data = self.rfile.read(int(self.headers.get("content-length", 0)))
+                        good = self.headers.get("x-hub-signature-256") == "sha256=" + mac(data)
+                        self.send_response(200 if good or not checks_signature else 401)
+                        self.end_headers()
+
+                    def log_message(self, *args):
+                        pass
+
+                server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), App)
+                threading.Thread(target=server.serve_forever, daemon=True).start()
+                return f"http://127.0.0.1:{server.server_address[1]}/webhook"
+
+            weak, strong = app_under_test(False), app_under_test(True)
+            page.click("#list li:has-text('/hooks/github') button")
+            page.fill("#audit [name=secret]", SECRET)
+
+            def run_tests(url, expect):
+                page.fill("#audit [name=url]", url)
+                page.evaluate("document.querySelector('#audit output').className = ''")
+                page.click("#audit button.primary")
+                page.wait_for_selector(f"#audit output.{expect}")
+                return page.inner_text("#audit output")
+
+            text = run_tests(weak, "bad")
+            check("Test my app", "An app that skips signature checks is caught", text == "2 of 5 checks passed", text)
+            shot(page, "12-audit-weak", "Test my app: an application that never checks signatures")
+            text = run_tests(strong, "ok")
+            check("Test my app", "A correct app passes everything", text == "5 of 5 checks passed", text)
+            shot(page, "13-audit-strong", "Test my app: a correct application")
+            with page.expect_download() as download:
+                page.click("#save-test")
+            saved = os.path.join(tempfile.mkdtemp(), "webhook-test.json")
+            download.value.save_as(saved)
+            check("Test my app", "`Save as CI test` downloads a file without the secret", SECRET not in open(saved).read())
+            codes = [subprocess.run(["node", "dist/src/cli.js", "audit", saved, "--url", url],
+                                    env={**os.environ, "WEBHOOK_SECRET": SECRET}, capture_output=True).returncode for url in (strong, weak)]
+            check("Test my app", "Saved file in the terminal: exit 0 for the correct app, 1 for the weak one", codes == [0, 1], f"exit {codes[0]} and {codes[1]}")
+
+            page.click("#list li:first-child button")
+
             page.fill("#replay [name=url]", f"http://127.0.0.1:{TARGET}/webhook")
             page.click("#replay button")
             page.wait_for_selector("#replay output.ok")

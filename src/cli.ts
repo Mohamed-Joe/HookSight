@@ -2,10 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { createApp } from './server.js';
+import { audit } from './audit.js';
 
 const HELP = `HookSight - catch, inspect, verify and replay webhooks on your machine.
 
 Usage: hooksight [options]
+       hooksight audit <file> --url <url>   Test your app with a saved webhook
+                                            (secret is read from WEBHOOK_SECRET)
 
   -p, --port <n>       Port (default 4000)
       --host <ip>      Address to listen on (default 127.0.0.1)
@@ -26,7 +29,25 @@ function number(value: string, name: string, min: number, max: number): number {
   return n;
 }
 
+async function runAudit(args: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { url: { type: 'string' } } });
+  const [file] = positionals;
+  if (!file || !values.url) fail('usage: hooksight audit <file> --url <url>');
+  const secret = process.env.WEBHOOK_SECRET;
+  if (!secret) fail('set the WEBHOOK_SECRET environment variable to the secret your app verifies with');
+  const saved = JSON.parse(readFileSync(file, 'utf8'));
+  if (saved?.hooksight !== 1) fail(`${file} is not a test saved by HookSight`);
+  const result = await audit({ request: saved.request, scheme: saved.scheme, header: saved.header, url: values.url, secret });
+  for (const c of result.checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.status}  ${c.name}${c.fix ? `\n      ${c.fix}` : ''}`);
+  console.log(`\n${result.passed}/${result.total} passed`);
+  if (result.passed !== result.total) process.exitCode = 1;
+}
+
 function main(): void {
+  if (process.argv[2] === 'audit') {
+    runAudit(process.argv.slice(3)).catch((e: Error & { cause?: Error }) => fail(e.cause?.message || e.message));
+    return;
+  }
   const { values } = parseArgs({
     options: {
       port: { type: 'string', short: 'p', default: '4000' },

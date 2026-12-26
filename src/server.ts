@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { Store } from './store.js';
 import { verify } from './signatures.js';
+import { audit } from './audit.js';
 import { parseTarget, replay } from './replay.js';
 import { isOwner } from './security.js';
 import type { CapturedRequest, Scheme } from './types.js';
@@ -104,6 +105,15 @@ export function createApp(options: Options = {}): { server: Server; store: Store
       const scheme = text('scheme') as Scheme;
       if (!['github', 'stripe', 'shopify', 'hmac'].includes(scheme)) return send(res, 400, { error: 'Unknown scheme.' });
       return send(res, 200, verify({ scheme, secret: text('secret'), header: text('header'), headers: request.headers, body: Buffer.from(request.body, 'base64') }));
+    }
+    if (action === 'audit') {
+      const scheme = text('scheme') as Scheme;
+      if (!['github', 'stripe', 'shopify', 'hmac'].includes(scheme)) return send(res, 400, { error: 'Unknown scheme.' });
+      try { return send(res, 200, await audit({ request, url: text('url'), scheme, secret: text('secret'), header: text('header') })); }
+      catch (error) {
+        const e = error as Error & { cause?: Error };
+        return send(res, 502, { error: e.cause?.message || e.message });
+      }
     }
     if (action === 'replay') {
       try { return send(res, 200, await replay(request, text('url'))); }

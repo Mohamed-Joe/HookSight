@@ -58,6 +58,31 @@ One screen: the list of requests on the left, the selected request on the right.
 
 <picture><img src="docs/assets/readme/how-it-works.svg" alt="The sender posts to HookSight, which captures, answers 200, shows and verifies the request, then replays or forwards it to your app" width="440"></picture>
 
+## Test your app, not just the webhook
+
+Capture one real event, then let HookSight attack your own endpoint with it.
+
+| Sent to your app | A safe app answers |
+|---|---|
+| Correctly signed | 2xx |
+| Same event again | 2xx |
+| Signed with a wrong secret | 4xx |
+| Body changed after signing | 4xx |
+| No signature | 4xx |
+| Signed 10 minutes ago (Stripe) | 4xx |
+
+1. Select a request, open **Test my app**, enter your URL, provider and secret, then press **Run tests**.
+2. Press **Save as CI test** to download `webhook-test.json`.
+3. Run it anywhere, including CI, with your app started:
+
+```bash
+WEBHOOK_SECRET=your_secret npx github:Mo3amed-Joe/hooksight audit webhook-test.json --url http://localhost:3000/webhook
+```
+
+The exit code is 1 when a check fails. The file holds no secret, but it does hold the event body: remove private data before committing it. The checks read HTTP status codes only, so they cannot prove that a repeated event was processed once. Run them against a development copy.
+
+![Test my app catching an application that does not check signatures](docs/assets/tests/12-audit-weak.png)
+
 ## Commands
 
 | Command | Result |
