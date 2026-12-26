@@ -28,7 +28,7 @@ npx github:Mo3amed-Joe/hooksight
 
 1. Open `http://localhost:4000`.
 2. Press **Send test webhook**, or send your own to `http://localhost:4000/hooks`.
-3. Click a request: read it, verify it, replay it.
+3. Click a request: read it, verify it, test your app with it, replay it.
 
 ## The platform
 
