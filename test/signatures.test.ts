@@ -28,3 +28,13 @@ test('explains missing input', () => {
   assert.match(verify({ ...base, scheme: 'github', headers: {} }).reason, /no "x-hub/);
   assert.match(verify({ ...base, secret: '', scheme: 'github', headers: {} }).reason, /secret/);
 });
+
+test("matches the test vector published in GitHub's webhook documentation", () => {
+  const result = verify({
+    scheme: 'github',
+    secret: "It's a Secret to Everybody",
+    headers: { 'x-hub-signature-256': 'sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17' },
+    body: Buffer.from('Hello, World!'),
+  });
+  assert.equal(result.valid, true);
+});

@@ -2,7 +2,7 @@
 
 <picture><img src="docs/assets/banner.svg" alt="HookSight: catch, inspect, verify and replay webhooks on your own machine" width="520"></picture>
 
-[**Download ZIP**](https://github.com/Mo3amed-Joe/hooksight/archive/refs/heads/main.zip) &nbsp;&middot;&nbsp; [**Usage**](docs/USAGE.md) &nbsp;&middot;&nbsp; [**API**](docs/API.md) &nbsp;&middot;&nbsp; [**Architecture**](docs/ARCHITECTURE.md) &nbsp;&middot;&nbsp; [**Security**](docs/SECURITY.md)
+[**Download ZIP**](https://github.com/Mo3amed-Joe/hooksight/archive/refs/heads/main.zip) &nbsp;&middot;&nbsp; [**Usage**](docs/USAGE.md) &nbsp;&middot;&nbsp; [**API**](docs/API.md) &nbsp;&middot;&nbsp; [**Architecture**](docs/ARCHITECTURE.md) &nbsp;&middot;&nbsp; [**Security**](docs/SECURITY.md) · [Test report](docs/TESTING.md)
 
 </div>
 
@@ -35,6 +35,10 @@ npx github:Mo3amed-Joe/hooksight
 | cURL | Copies a request as a command |
 
 <p align="center"><picture><img src="docs/assets/screenshot.png" alt="The HookSight dashboard showing a verified and replayed GitHub webhook" width="100%"></picture></p>
+
+## Tested, with proof
+
+[**Test report**](docs/TESTING.md): every check from a real end-to-end run, with screenshots, measured timings, what is not covered, and one command to reproduce it.
 
 ## Receiving from the internet
 
