@@ -4,3 +4,4 @@ dist/test/
 *.tgz
 .env
 requests.json
+platform-results/
