@@ -79,3 +79,7 @@ test('forwarding to itself does not loop', async () => {
   await new Promise((r) => setTimeout(r, 500));
   assert.equal(store.list().length, 2);
 });
+
+test('refuses a save file it cannot write, at startup', () => {
+  assert.throws(() => createApp({ file: join(tmpdir(), 'no-such-dir-hooksight', 'x.json') }), /Cannot write/);
+});

@@ -68,7 +68,7 @@ export function createApp(options: Options = {}): { server: Server; store: Store
     } else if (options.forward) {
       replay(request, options.forward, { [FORWARDED]: instance }).then(
         (r) => log(`  forwarded: ${r.status} in ${r.ms} ms`),
-        (e: Error) => log(`  forward failed: ${e.message}`),
+        (e: Error & { cause?: Error }) => log(`  forward failed: ${e.cause?.message || e.message}`),
       );
     }
   }

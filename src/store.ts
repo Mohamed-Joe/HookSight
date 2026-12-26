@@ -17,6 +17,15 @@ export class Store {
         throw new Error(`Cannot read ${file}: ${(error as Error).message}`);
       }
     }
+    try {
+      this.write();
+    } catch (error) {
+      throw new Error(`Cannot write ${file}: ${(error as Error).message}`);
+    }
+  }
+
+  private write(): void {
+    if (this.file) writeFileSync(this.file, JSON.stringify(this.items), { mode: 0o600 });
   }
 
   list(): CapturedRequest[] { return this.items; }
@@ -44,7 +53,7 @@ export class Store {
   }
 
   private changed(): void {
-    if (this.file) writeFileSync(this.file, JSON.stringify(this.items), { mode: 0o600 });
+    this.write();
     for (const listener of this.listeners) listener();
   }
 }

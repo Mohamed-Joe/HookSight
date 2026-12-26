@@ -1,53 +1,107 @@
 <div align="center">
 
-<picture><img src="docs/assets/banner.svg" alt="HookSight: catch, inspect, verify and replay webhooks on your own machine" width="520"></picture>
+<picture><img src="docs/assets/readme/hero.svg" alt="HookSight: catch, inspect, verify and replay webhooks on your own machine" width="440"></picture>
 
-[**Download ZIP**](https://github.com/Mo3amed-Joe/hooksight/archive/refs/heads/main.zip) &nbsp;&middot;&nbsp; [**Usage**](docs/USAGE.md) &nbsp;&middot;&nbsp; [**API**](docs/API.md) &nbsp;&middot;&nbsp; [**Architecture**](docs/ARCHITECTURE.md) &nbsp;&middot;&nbsp; [**Security**](docs/SECURITY.md) · [Test report](docs/TESTING.md)
+[**Run it**](#run-it) &nbsp;·&nbsp; [**Platform**](#the-platform) &nbsp;·&nbsp; [**How it works**](#how-it-works) &nbsp;·&nbsp; [**Commands**](#commands) &nbsp;·&nbsp; [**Errors**](#errors-and-fixes)
+
+[Download ZIP](https://github.com/Mo3amed-Joe/hooksight/archive/refs/heads/main.zip) &nbsp;·&nbsp; [Usage](docs/USAGE.md) &nbsp;·&nbsp; [API](docs/API.md) &nbsp;·&nbsp; [Architecture](docs/ARCHITECTURE.md) &nbsp;·&nbsp; [Security](docs/SECURITY.md) &nbsp;·&nbsp; [Test report](docs/TESTING.md)
 
 </div>
 
-**HookSight** is a small tool for developers who work with webhooks. It gives you a local address, records everything sent to it, shows it in a live dashboard, checks the signature, and sends the same request to your app as many times as you need.
+When a webhook misbehaves you need to know three things: **what arrived**, **whether the signature is right**, and **what your code does when it arrives again**. HookSight answers all three on your own computer. No account, no cloud, no runtime dependencies.
 
-No account, no cloud, no runtime dependencies.
-
-## Quick start
+## Run it
 
 You need [Node.js](https://nodejs.org) 20 or newer.
 
-```
+```bash
 npx github:Mo3amed-Joe/hooksight
 ```
 
+<picture><img src="docs/assets/readme/terminal.svg" alt="Terminal output after starting HookSight: the dashboard and webhook addresses" width="440"></picture>
+
 1. Open `http://localhost:4000`.
 2. Press **Send test webhook**, or send your own to `http://localhost:4000/hooks`.
-3. Click a request to see its body and headers.
+3. Click a request: read it, verify it, replay it.
 
-## What you can do
+## The platform
 
-| Feature | What it does |
+One screen: the list of requests on the left, the selected request on the right.
+
+<picture><img src="docs/assets/screenshot.png" alt="The HookSight dashboard with a captured, verified and replayed GitHub webhook" width="100%"></picture>
+
+| Control | What it does |
 |---|---|
-| Live list | New requests appear without refreshing |
-| Inspect | Method, path, query, headers and formatted body |
-| Verify | GitHub, Stripe, Shopify, or any HMAC SHA-256 header |
-| Replay | Sends the exact bytes and headers to a URL you choose |
-| Forward | `--forward <url>` passes every webhook on to your app |
-| Keep | `--save <file>` keeps requests between runs |
-| cURL | Copies a request as a command |
+| **Send test webhook** | Creates a request so you can try everything at once |
+| **Copy** | Copies your webhook address |
+| **Copy as cURL** | Turns the request into a command you can share |
+| **Verify** | Checks the signature: GitHub, Stripe, Shopify or any HMAC SHA-256 header |
+| **Replay** | Sends the exact bytes and headers to a URL you type, and shows the answer |
+| **Delete** / **Clear all** | Removes one request, or all of them after asking |
 
-<p align="center"><picture><img src="docs/assets/screenshot.png" alt="The HookSight dashboard showing a verified and replayed GitHub webhook" width="100%"></picture></p>
+<details>
+<summary><b>Signature accepted and rejected (screenshots)</b></summary>
+
+<picture><img src="docs/assets/tests/04-github-verified.png" alt="A GitHub signature that matches" width="100%"></picture>
+
+<picture><img src="docs/assets/tests/03-github-rejected.png" alt="A GitHub signature rejected because the secret is wrong" width="100%"></picture>
+
+</details>
+
+## How it works
+
+<picture><img src="docs/assets/readme/how-it-works.svg" alt="The sender posts to HookSight, which captures, answers 200, shows and verifies the request, then replays or forwards it to your app" width="440"></picture>
+
+## Commands
+
+| Command | Result |
+|---|---|
+| `hooksight` | Starts on port 4000, reachable from this computer only |
+| `hooksight --port 5000` | Uses another port |
+| `hooksight --forward http://localhost:3000/webhook` | Passes every webhook on to your app |
+| `hooksight --save requests.json` | Keeps requests between runs |
+| `hooksight --max 500` | Keeps 500 requests instead of 200 |
+| `hooksight --host 0.0.0.0` | Accepts webhooks from your network; the dashboard stays local |
+| `hooksight --help` / `--version` | Help and version |
+
+With `npx`, put the options at the end: `npx github:Mo3amed-Joe/hooksight --port 5000`.
+
+## Connect a service
+
+Services on the internet cannot reach `localhost`. Run a tunnel of your choice to port 4000, keep its original Host header ([why](docs/SECURITY.md)), then:
+
+| Service | Where to paste `https://<your-tunnel>/hooks` | Secret to verify with |
+|---|---|---|
+| GitHub | Repository → Settings → Webhooks → Payload URL | The secret you set on that webhook |
+| Stripe | Developers → Webhooks → endpoint URL | The endpoint signing secret (`whsec_...`) |
+| Shopify | Settings → Notifications → Webhooks | The signing key shown on that page |
+
+## Errors and fixes
+
+| You see | Why | Fix |
+|---|---|---|
+| `port 4000 is already in use` | Another program has the port | `hooksight --port 4001` |
+| `--port must be a number from 0 to 65535` | Bad option value | Give a whole number |
+| `Unknown option '--x'` | Misspelled option | `hooksight --help` |
+| `Cannot write <file>` | The `--save` folder is missing or read-only | Create the folder or choose another path |
+| `Cannot read <file>` | The saved file is not valid JSON | Delete it or choose another path |
+| `Signature does not match` | Wrong secret, or the body was changed on the way | Copy the secret again; check your tunnel does not rewrite bodies |
+| `The request has no "…" header` | Wrong provider selected, or no secret set at the sender | Pick the right provider and set a secret |
+| `The Stripe header has no timestamp` | The header is not a Stripe signature | Choose **Other (HMAC SHA-256)** |
+| `it is …s old` (Stripe note) | The event is older than 300 s | Trigger a new event before testing with Stripe's library |
+| `connect ECONNREFUSED` on replay or forward | Your app is not running at that address | Start it and check the port |
+| `Only http and https targets are allowed` | Unsupported URL | Use `http://` or `https://` |
+| `Body is larger than 1 MB` (413) | Over the size limit | Send a smaller payload |
+| `The dashboard is only available on this computer` (403) | Opened through a tunnel or another machine | Open `http://localhost:4000` locally |
+| **Reconnecting** badge | HookSight stopped | Start it again |
 
 ## Tested, with proof
 
-[**Test report**](docs/TESTING.md): every check from a real end-to-end run, with screenshots, measured timings, what is not covered, and one command to reproduce it.
-
-## Receiving from the internet
-
-Services such as GitHub cannot reach `localhost`. Run a tunnel of your choice to port 4000 and give the service `https://<your-tunnel>/hooks`. Keep the tunnel's original Host header so the dashboard stays private ([details](docs/SECURITY.md)).
+The [**test report**](docs/TESTING.md) lists every check from a real end-to-end run, with screenshots, measured timings, what is not covered, and one command to reproduce it.
 
 ## Limits
 
-- Request bodies up to 1 MB.
-- The newest 200 requests are kept (`--max` changes this).
+- Request bodies up to 1 MB; the newest 200 requests are kept.
 - HookSight always answers `200`. It does not simulate errors or custom responses.
 - It is a development tool, not a production webhook gateway.
 

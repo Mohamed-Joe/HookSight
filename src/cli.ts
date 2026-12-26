@@ -48,7 +48,9 @@ function main(): void {
     max: number(values.max, '--max', 1, 10_000),
     log: (line) => console.log(line),
   });
-  server.on('error', (error) => fail(error.message));
+  server.on('error', (error: NodeJS.ErrnoException) => fail(error.code === 'EADDRINUSE'
+    ? `port ${port} is already in use. Try another one: hooksight --port ${port < 65535 ? port + 1 : port - 1}`
+    : error.message));
   server.listen(port, values.host, () => {
     const address = server.address();
     const actual = typeof address === 'object' && address ? address.port : port;
