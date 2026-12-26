@@ -8,6 +8,7 @@ import { isOwner } from './security.js';
 import type { CapturedRequest, Scheme } from './types.js';
 
 const MAX_BODY = 1024 * 1024;
+const FORWARDED = 'x-hooksight-forwarded';
 const ui = (name: string) => readFileSync(new URL(`../../ui/${name}`, import.meta.url));
 const ASSETS: Record<string, [string, Buffer]> = {
   '/': ['text/html; charset=utf-8', ui('index.html')],
@@ -42,6 +43,7 @@ export function createApp(options: Options = {}): { server: Server; store: Store
   const store = new Store(options.max, options.file);
   const log = options.log ?? (() => {});
   if (options.forward) parseTarget(options.forward);
+  const instance = randomUUID();
 
   async function capture(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
     const body = await readBody(req);
@@ -61,8 +63,10 @@ export function createApp(options: Options = {}): { server: Server; store: Store
     store.add(request);
     log(`${request.method} ${request.path} ${request.size} bytes`);
     send(res, 200, { received: true, id: request.id });
-    if (options.forward) {
-      replay(request, options.forward).then(
+    if (options.forward && headers[FORWARDED] === instance) {
+      log('  not forwarded again: --forward points back at HookSight');
+    } else if (options.forward) {
+      replay(request, options.forward, { [FORWARDED]: instance }).then(
         (r) => log(`  forwarded: ${r.status} in ${r.ms} ms`),
         (e: Error) => log(`  forward failed: ${e.message}`),
       );

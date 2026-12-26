@@ -11,9 +11,10 @@ export function parseTarget(url: string): URL {
   return target;
 }
 
-export async function replay(request: CapturedRequest, url: string): Promise<ReplayResult> {
+export async function replay(request: CapturedRequest, url: string, extra: Record<string, string> = {}): Promise<ReplayResult> {
   const target = parseTarget(url);
   const headers = Object.fromEntries(Object.entries(request.headers).filter(([k]) => !SKIP.has(k)));
+  Object.assign(headers, extra);
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   const started = Date.now();
   const response = await fetch(target, {

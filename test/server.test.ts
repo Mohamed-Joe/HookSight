@@ -66,3 +66,16 @@ test('dashboard and API reject foreign hosts and origins; hooks stay open', asyn
   assert.equal(await status(`${base}/`, {}), 200);
   assert.equal(await status(`${base}/hooks`, { host: 'my-tunnel.example' }), 200);
 });
+
+test('forwarding to itself does not loop', async () => {
+  const probe = createServer();
+  const base = await listen(probe);
+  const port = Number(new URL(base).port);
+  await new Promise((r) => probe.close(r));
+  const { server, store } = createApp({ forward: `${base}/hooks/again` });
+  await new Promise<void>((r) => server.listen(port, '127.0.0.1', r));
+  after(() => { server.closeAllConnections(); server.close(); });
+  await fetch(`${base}/hooks/start`, { method: 'POST', body: 'x' });
+  await new Promise((r) => setTimeout(r, 500));
+  assert.equal(store.list().length, 2);
+});

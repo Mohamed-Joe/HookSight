@@ -14,7 +14,7 @@
 |---|---|---|
 | `-p, --port <n>` | 4000 | Port to listen on |
 | `--host <ip>` | 127.0.0.1 | Listen address. `0.0.0.0` lets other devices send webhooks |
-| `-f, --forward <url>` | off | Send each webhook on to this URL |
+| `-f, --forward <url>` | off | Send each webhook on to this URL (a target that loops back to HookSight is sent only once) |
 | `-s, --save <file>` | off | Keep requests in a file |
 | `--max <n>` | 200 | Number of requests to keep |
 | `-h, --help` | | Show help |
