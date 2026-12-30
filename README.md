@@ -97,16 +97,14 @@ The exit code is 1 when a check fails. The file holds no secret, but it does hol
 
 ## <picture><img src="docs/assets/icons/section-terminal.svg" width="22" height="22" align="absmiddle" alt=""></picture> Commands
 
-| Command | Result |
-|---|---|
-| `hooksight` | Starts on port 4000, reachable from this computer only |
-| `hooksight --port 5000` | Uses another port |
-| `hooksight --forward http://localhost:3000/webhook` | Passes every webhook on to your app |
-| `hooksight --save requests.json` | Keeps requests between runs |
-| `hooksight --max 500` | Keeps 500 requests instead of 200 |
-| `hooksight --host 0.0.0.0` | Accepts webhooks from your network; the dashboard stays local |
-| `hooksight audit webhook-test.json --url <url>` | Runs a saved test; the secret comes from `WEBHOOK_SECRET` |
-| `hooksight --help` / `--version` | Help and version |
+- `hooksight`<br>Starts on port 4000, reachable from this computer only
+- `hooksight --port 5000`<br>Uses another port
+- `hooksight --forward http://localhost:3000/webhook`<br>Passes every webhook on to your app
+- `hooksight --save requests.json`<br>Keeps requests between runs
+- `hooksight --max 500`<br>Keeps 500 requests instead of 200
+- `hooksight --host 0.0.0.0`<br>Accepts webhooks from your network; the dashboard stays local
+- `hooksight audit webhook-test.json --url <url>`<br>Runs a saved test; the secret comes from `WEBHOOK_SECRET`
+- `hooksight --help` / `--version`<br>Help and version
 
 With `npx`, put the options at the end: `npx github:Mohamed-Joe/HookSight --port 5000`.
 
@@ -126,25 +124,23 @@ Services on the internet cannot reach `localhost`. Run a tunnel of your choice t
 
 ## <picture><img src="docs/assets/icons/section-wrench.svg" width="22" height="22" align="absmiddle" alt=""></picture> Errors and fixes
 
-| You see | Why, and how to fix it |
-|---|---|
-| `port 4000 is already in use` | Another program has the port<br>**Fix:** `hooksight --port 4001` |
-| `--port must be a number from 0 to 65535` | Bad option value<br>**Fix:** Give a whole number |
-| `Unknown option '--x'` | Misspelled option<br>**Fix:** `hooksight --help` |
-| `Cannot write <file>` | The `--save` folder is missing or read-only<br>**Fix:** Create the folder or choose another path |
-| `Cannot read <file>` | The saved file is not valid JSON<br>**Fix:** Delete it or choose another path |
-| `Signature does not match` | Wrong secret, or the body was changed on the way<br>**Fix:** Copy the secret again; check your tunnel does not rewrite bodies |
-| `The request has no "…" header` | Wrong provider selected, or no secret set at the sender<br>**Fix:** Pick the right provider and set a secret |
-| `The Stripe header has no timestamp` | The header is not a Stripe signature<br>**Fix:** Choose **Other (HMAC SHA-256)** |
-| `it is …s old` (Stripe note) | The event is older than 300 s<br>**Fix:** Trigger a new event before testing with Stripe's library |
-| `connect ECONNREFUSED` on replay or forward | Your app is not running at that address<br>**Fix:** Start it and check the port |
-| `Only http and https targets are allowed` | Unsupported URL<br>**Fix:** Use `http://` or `https://` |
-| `set the WEBHOOK_SECRET environment variable…` | `audit` needs the secret<br>**Fix:** Set it for that command |
-| `… is not a test saved by HookSight` | Wrong file given to `audit`<br>**Fix:** Use the file from **Save as CI test** |
-| `Correctly signed event is accepted` fails | Wrong URL or secret<br>**Fix:** Fix that first; the other checks are skipped |
-| `Body is larger than 1 MB` (413) | Over the size limit<br>**Fix:** Send a smaller payload |
-| `The dashboard is only available on this computer` (403) | Opened through a tunnel or another machine<br>**Fix:** Open `http://localhost:4000` locally |
-| **Reconnecting** badge | HookSight stopped<br>**Fix:** Start it again |
+- `port 4000 is already in use`<br>Another program has the port<br>**Fix:** `hooksight --port 4001`
+- `--port must be a number from 0 to 65535`<br>Bad option value<br>**Fix:** Give a whole number
+- `Unknown option '--x'`<br>Misspelled option<br>**Fix:** `hooksight --help`
+- `Cannot write <file>`<br>The `--save` folder is missing or read-only<br>**Fix:** Create the folder or choose another path
+- `Cannot read <file>`<br>The saved file is not valid JSON<br>**Fix:** Delete it or choose another path
+- `Signature does not match`<br>Wrong secret, or the body was changed on the way<br>**Fix:** Copy the secret again; check your tunnel does not rewrite bodies
+- `The request has no "…" header`<br>Wrong provider selected, or no secret set at the sender<br>**Fix:** Pick the right provider and set a secret
+- `The Stripe header has no timestamp`<br>The header is not a Stripe signature<br>**Fix:** Choose **Other (HMAC SHA-256)**
+- `it is …s old` (Stripe note)<br>The event is older than 300 s<br>**Fix:** Trigger a new event before testing with Stripe's library
+- `connect ECONNREFUSED` on replay or forward<br>Your app is not running at that address<br>**Fix:** Start it and check the port
+- `Only http and https targets are allowed`<br>Unsupported URL<br>**Fix:** Use `http://` or `https://`
+- `set the WEBHOOK_SECRET environment variable…`<br>`audit` needs the secret<br>**Fix:** Set it for that command
+- `… is not a test saved by HookSight`<br>Wrong file given to `audit`<br>**Fix:** Use the file from **Save as CI test**
+- `Correctly signed event is accepted` fails<br>Wrong URL or secret<br>**Fix:** Fix that first; the other checks are skipped
+- `Body is larger than 1 MB` (413)<br>Over the size limit<br>**Fix:** Send a smaller payload
+- `The dashboard is only available on this computer` (403)<br>Opened through a tunnel or another machine<br>**Fix:** Open `http://localhost:4000` locally
+- **Reconnecting** badge<br>HookSight stopped<br>**Fix:** Start it again
 
 <a name="tested-with-proof"></a>
 
