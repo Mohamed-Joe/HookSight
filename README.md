@@ -160,11 +160,11 @@ The [**test report**](docs/TESTING.md) lists every check from a real end-to-end 
 
 ## <picture><img src="docs/assets/icons/section-scale.svg" width="22" height="22" align="absmiddle" alt=""></picture> License
 
-[Apache-2.0](LICENSE). Copyright 2026 Mr. Joe.
+[Apache-2.0](LICENSE). Copyright 2027 Mr. Joe.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/signature-dark.svg?v=2026">
-    <img src="docs/assets/signature-light.svg?v=2026" alt="Signature of Mr. Joe, copyright 2026" width="260">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/signature-dark.svg?v=2027">
+    <img src="docs/assets/signature-light.svg?v=2027" alt="Signature of Mr. Joe, copyright 2027" width="260">
   </picture>
 </p>
